@@ -7,8 +7,6 @@ output, since refreshing the real thing needs a live API.
 
 Seven pages, four for the 2023 combustion car and three for the 2026 EV.
 
-Each season is observational data from a single day. The oil pressure comparisons use the
-session as the unit, never the sample, and report an effect size with a 95% interval.
 `python main.py evidence` recomputes the main effect sizes into
 [evidence.json](evidence.json).
 
@@ -40,23 +38,22 @@ session Y", shown here with S7 coolant temperature.
 ![Engine Health](engine-health.png)
 
 The cards show peak coolant (110.7 °C), peak oil temperature (103.3 °C), lowest oil
-pressure (0.32 bar), and average lambda under load (0.886). Oil pressure only counts seconds with the engine running,
-so a parked car no longer reads as zero pressure.
+pressure (0.32 bar), and average lambda under load (0.886). Oil pressure only counts
+seconds with the engine running.
 
 ### Findings
 
 ![Findings](findings.png)
 
-1. **Oil pressure drops under braking.** 129 of 304 seconds above 8,000 RPM contain a
-   dip below 1.5 bar, 24 s of real exposure at the full 20 Hz rate. The lowest reading in
-   those seconds is 0.64 bar; the 0.32 bar on the Engine Health page is at lower RPM. Inside the same session, rear brake pressure peaks at
-   **13.6 bar in low-oil seconds against 4.1 bar in the rest** (difference 9.6, 95% CI
-   7.5 to 11.6, 7 of 7 sessions). Cornering shows no difference (1.01 vs 1.05 g,
-   CI -0.15 to 0.06). *Action:* check oil level, the fore-aft baffle, and pickup
-   position, inspect the bearings, and alarm on oil pressure together with RPM.
+1. **Oil pressure drops under braking.** 129 of 304 seconds above 8,000 RPM dip below
+   1.5 bar, 24 s of real exposure. Rear brake pressure peaks at **13.6 bar in those seconds
+   against 4.1 bar in the rest** (difference 9.6, 95% CI 7.5 to 11.6, 7 of 7 sessions).
+   Cornering is level (1.01 vs 1.05 g, CI -0.15 to 0.06). *Action:* check oil level, the
+   fore-aft baffle, and pickup position, inspect the bearings, and alarm on oil pressure
+   together with RPM.
 2. **Cooling on long runs is untested.** S18 peaked at 110.7 °C while parked between
    two runs, then fell to 92 °C. Of its 112 s above 100 °C, 97 were at parked RPM. The longest
-   run is about 96 s, so this data cannot forecast an endurance event. *Action:* log one
+   run is under 100 s, so this data cannot forecast an endurance event. *Action:* log one
    run of ten minutes or more, with fan state.
 3. **Half the channels are flat, including the valuable half.** 50 of 82 channels
    (61%) read zero all day: wheel speeds, vehicle speed, wheel slip, gear, fuel
@@ -68,26 +65,10 @@ so a parked car no longer reads as zero pressure.
    run sessions, idling included, and never in S18. *Action:* check the throttle stop and sensor calibration. This data does
    not support a gearing or coaching change.
 
-**Why the first version blamed cornering.**
-
-- **Confounding.** Low-oil seconds were compared with a session average that includes
-  idling. About 90% of high-RPM seconds corner harder than that. The right control group is
-  other high-RPM seconds in the same session.
-- **Measurement error.** The axes were turned and their sign was dropped, so braking
-  looked like generic g.
-- **A join error.** Two measures matched `t_seconds` across sessions. Every session
-  restarts at zero, so one session's RPM met another's oil pressure: 187 s reported
-  against 129 s real, and a 0.00 bar card that came from a parked engine.
-
-**Can this be called causal?** It is supported, not proven. A second analysis of the same
-recordings in [lap-estimation](https://github.com/cordialApple/time-series-unsupervised-lap-estimation) aligns eight
-runs to one course. Pressure falls about 0.9 bar more after the brakes go on than at moments
-matched on RPM, cornering, and oil temperature (95% CI 0.5 to 1.2, 61 of 126 brake onsets
-matched), and runs that brake harder at the same place lose more there. Throttle is the main
-remaining confounder: it averages 30% in low-oil seconds against 55% in the rest. The
-same-place comparison adjusts for it and still finds the loss; the other two do not. Drivers lift and brake
-within about 0.2 s of each other, so the two cannot be fully separated. Oil moving away from the pickup fits the pattern
-and has not been tested.
+**The braking effect holds at matched moments.** After brake onset, pressure falls 0.86 bar
+more than at moments with the same RPM, cornering, and oil temperature (difference in
+differences, 95% CI 0.53 to 1.19). Drivers lift within about 0.2 s of braking, so part of that
+may be throttle. Full analysis: [lap-estimation](https://github.com/cordialApple/time-series-unsupervised-lap-estimation).
 
 ## 2026, drive day, Jul 18
 
@@ -116,7 +97,7 @@ no second speed channel can confirm it.
 
 ![EV Drive Day](ev-drive-day.png)
 
-**Logged time is not driving time.** The motor turns for about 11.6 of 19.9 minutes, and
+**Logged time is not driving time.** The motor turns for about 11.4 of 19.9 minutes, and
 five sessions never move.
 
 **Peak power was about 46 kW**, for one 0.1 s sample, or 42 kW over one second, against an
@@ -124,9 +105,8 @@ five sessions never move.
 gives 38 kW. Neither is calibrated, so treat 38 to 46 kW as a rough range. Mean power
 with the motor turning was 7.0 kW.
 
-**Almost no energy came back.** 1.35 kWh went out and about 1 Wh returned. An earlier
-version reported 58 "regen" seconds, and all of them were the car rolling backwards. The
-current card counts only seconds where current flows into the pack, and shows 16.
+**Almost no energy came back.** 1.35 kWh went out and about 1 Wh returned, over 16 seconds
+of current into the pack.
 
 ### EV Thermal
 
@@ -138,19 +118,17 @@ moving or not moving, and not as a rate to hold against a datasheet.
 
 **Temperatures stayed moderate.** Motor peaked at 61.9 °C, controller 68.9 °C, pack 41 °C.
 The car's own 60 °C flags came on in 33 seconds for the controller and 13 for the motor.
-The motor and controller peaks both came in one file, which started hot and had no coolant
-moving for the first 38 s.
+The motor and controller peaks both came in one file, which started hot and had no steady
+coolant flow for the first 38 s.
 
-**The heat soak finding is withdrawn.** An earlier version reported that start temperature
-predicts peak temperature at partial r = 0.90. Peak contains start, and that overlap alone
-produces r = 0.89 under a permutation null. Start temperature does not predict the rise
-(partial r = 0.00, 16 files). Hot starts give hot peaks because runs only add 2.6 °C.
+**Hot starts give hot peaks.** A run adds only 2.6 °C on average, and start temperature does
+not predict the rise (partial r = 0.00, 16 files).
 
 ### EV Findings
 
 ![EV Findings](ev-findings.png)
 
-1. **Confirm coolant flow before each launch.** Two files start with zero flow and two lose it
+1. **Confirm coolant flow before each launch.** Two files launch with zero flow and two lose it
    mid-run. Find out why.
 2. **Try a lower current ceiling.** Fault 4 tripped 11 times, counting flags under 3 s apart as
    one trip, and only in pulls that reached about 300 A on the AC channel. 11 of 30 such pulls

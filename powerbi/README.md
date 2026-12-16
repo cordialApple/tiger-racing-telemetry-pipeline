@@ -72,8 +72,7 @@ The findings themselves, with effect sizes and limits, are in
   are `session_id|sensor_name`.
 - `Channels`, `Readings`, and `Stats` each use **one M partition that fans out**
   over whatever `GET /sessions` returns, so a new season or session needs no
-  model edit. This replaced the old one-static-partition-per-session layout,
-  which was frozen at the 18 sessions of 2023.
+  model edit.
 - **That fan-out makes several requests per query, so the source must be
   configured before the first refresh** or Power Query's privacy firewall
   blocks it. See Troubleshooting.
@@ -91,6 +90,5 @@ The findings themselves, with effect sizes and limits, are in
   fails on any measure that does.
 - 2023 acceleration measures subtract the rest reading and undo a 37.25 degree logger
   turn. The constants match `analysis/evidence.py`.
-- 37 measures, including the oil, g, throttle, and EV corrections, were run in Power BI
-  Desktop and compared with a separate pandas calculation, per session and in total, with
-  no differences.
+- 37 measures, including oil, g, throttle, and EV, match a separate pandas calculation
+  per session and in total.

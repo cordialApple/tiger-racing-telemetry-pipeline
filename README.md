@@ -8,7 +8,7 @@
 [![Power BI](https://img.shields.io/badge/Power%20BI-dashboard-f2c811.svg)](https://powerbi.microsoft.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-![2023 findings: oil pressure drops when the brakes are on](reports/findings.png)
+![2023 Findings](reports/findings.png)
 
 ## What it is
 
@@ -28,20 +28,7 @@ SQL views to Power BI. The dashboard above is the payoff.
 - **TimescaleDB hypertable.** Long-format `(ts, session_id, sensor_name, value)` with a 1 Hz continuous aggregate.
 - **Typed REST API.** FastAPI endpoints with fixed, Pydantic-validated column sets for Power BI.
 - **Per-file error isolation.** One bad session fails alone; the rest of the batch loads.
-- **Data quality as code.** `checks/` catches identical channels, misaligned axes, rest offsets, and impossible spikes before anyone charts them.
-- **Findings that matter.** 2023: the engine loses oil pressure under braking, 50 of 82 channels read zero, and the logger was mounted about 37 degrees off axis. 2026: coolant flow read zero for 14% of the driving, the inverter tripped on overcurrent 11 times, and `Pack_SOC` is really a pack temperature. See [`reports/`](reports/README.md).
-
-## Key finding: oil pressure falls under braking
-
-An earlier version of this dashboard blamed oil pressure loss on cornering. That was confounded: seconds with low oil pressure were compared against a whole-session average that includes idling. Against other high-RPM seconds in the same session, the cornering difference vanishes and braking stands out.
-
-| Average peak in seconds above 8,000 RPM | Oil dips below 1.5 bar | Oil stays above | Difference (95% CI) |
-|---|---|---|---|
-| **Rear brake pressure** | 13.6 bar | 4.1 bar | +9.6 bar (7.5 to 11.6), 7 of 7 sessions |
-| **Braking** | 0.86 g | 0.28 g | +0.58 g (0.46 to 0.70), 7 of 7 sessions |
-| **Cornering** | 1.01 g | 1.05 g | -0.04 g (-0.15 to 0.06) |
-
-This is observational data, so it supports braking as a cause without proving it. Drivers also lift off the throttle as they brake, and this comparison does not separate the two. The limits and the follow-up tests are in [`reports/`](reports/README.md#findings).
+- **Findings that matter.** 2023 surfaced oil pressure loss under braking, dead channels, a logger mounted 37 degrees off axis, and low throttle usage. 2026 surfaced coolant flow reading zero for 14% of the driving, inverter overcurrent trips, and a BMS channel labelled `Pack_SOC` that is really a pack temperature. See [`reports/`](reports/README.md).
 
 ## Architecture
 
@@ -86,11 +73,11 @@ Defaults live in `config.py` and are overridable via `PGHOST`, `PGPORT`,
 config.py         centralized paths, API host/port, and DB connection defaults
 profiling/        DB-free dataset profiler, markdown report, draft spec generator
 checks/           discoverable data checks that regenerate reports/findings.*
-analysis/         effect sizes and intervals behind the report, written to reports/evidence.json
+analysis/         effect sizes behind the findings
 profiles/         committed golden profiles, one per drop, diffed by CI
 data/raw/2023/    AiM CSV exports from the 2023 combustion car (one file per session)
 data/raw/2026/    CAN logger exports from the 2026 EV, nested <event>/<driver>/
-data/processed/   loaded files move here only when ARCHIVE_PROCESSED=1, mirroring the raw layout
+data/processed/   loaded files move here when ARCHIVE_PROCESSED=1
 parser/           CSV cleaner, AiM parser, sensor spec loader, advisory validator
 db/               psycopg connection, schema (.sql per table), repository, views/
 loader/           ingestion pipeline (per-file error isolation)
@@ -107,7 +94,7 @@ main.py           entrypoint (profile / check / evidence / ingest / serve / all)
 ```
 python main.py profile   # profile every drop under data/raw, refresh profiles/ and reports/
 python main.py check     # run checks/, rewrite reports/findings.*, exit 1 on any error
-python main.py evidence  # recompute the main effect sizes, rewrite reports/evidence.json
+python main.py evidence  # write effect sizes to reports/evidence.json
 python main.py ingest    # apply schema, then load every file in data/raw
 python main.py serve     # start the REST API
 python main.py all       # ingest then serve (default)
@@ -124,9 +111,8 @@ so re-running skips files already loaded.
 A file that fails to parse or load is reported and left in `data/raw` for retry,
 and the rest of the batch continues.
 
-`data/raw` is a committed corpus, so ingest leaves it alone; the content hash
-already prevents double-loading. Set `ARCHIVE_PROCESSED=1` to restore the old
-behaviour of moving loaded files into `data/processed/`.
+`data/raw` is committed, so ingest leaves it alone. Set `ARCHIVE_PROCESSED=1` to move
+loaded files into `data/processed/`.
 
 ## Data Model
 
