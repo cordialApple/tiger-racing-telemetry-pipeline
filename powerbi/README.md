@@ -7,11 +7,9 @@ Seven pages: four for the 2023 combustion car (Season Overview, Session
 Deep-Dive, Engine Health, Findings) and three for the 2026 electric car (EV Drive
 Day, EV Thermal, EV Findings).
 
-The 2026 pages carry no page-level filter, by design. 2026 channel names are
-disjoint from 2023, so every sensor-scoped measure is already car-scoped and
-Power BI drops the session categories that come back blank. The two measures that
-are not sensor-scoped, `EV Sessions` and `EV Track Time (min)`, filter on
-`Sessions[platform]` in DAX instead.
+The three 2023 summary pages carry a page filter on `Sessions[platform] = "ice-2023"`,
+because measures such as `Sessions Count` count both cars. The 2026 pages need none:
+channel names do not overlap between cars, so their measures are already car-scoped.
 
 **The `.pbix` is a build output, not a source.** The `.pbip` plus the `.Report`
 and `.SemanticModel` folders are the source of truth and the only part that
@@ -58,37 +56,13 @@ privacy level before it will refresh:
 | Season Overview | KPI cards (sessions, track time, max RPM, peak lateral G) and per-session bars for track time, channel health, RPM, and peak G |
 | Session Deep-Dive | Session + sensor slicers driving a 1 Hz trace (avg with min/max envelope) and a channel summary table |
 | Engine Health | Coolant/oil temps, oil pressure, lambda, and WOT cards; temps and oil pressure per session; RPM-vs-coolant scatter |
-| Findings | The 2023 analysis distilled: oil-starvation evidence, coolant-vs-runtime curves, real-run WOT share, live-vs-flat channels, and a friction circle |
+| Findings | The 2023 analysis distilled: rear brake pressure in low-oil vs other high-RPM seconds, coolant over session time, real-run WOT share, live-vs-flat channels, and a friction circle |
+| EV Drive Day | KPI cards (sessions, logged time, max motor RPM, peak pack current, median flow) and per-session bars for logged time, channel health, motor RPM, and peak current |
+| EV Thermal | Motor, controller, and pack temperature cards; drivetrain and radiator temps per session; motor RPM vs temperature; coolant flow per session |
+| EV Findings | Dead channels, max flow, controller over-temperature seconds, regen seconds, and overcurrent trips; motor temp over run time; pack current vs controller temp; live-vs-flat channels |
 
-## 2023 findings (UTA Autocross, Oct 7)
-
-All 18 logged sessions are from one evening. The numbers below come from the
-model's measures and are reproducible from the Findings page.
-
-1. **Oil starvation under cornering.** At 8,000+ RPM, oil pressure averages
-   ~3 bar but the 1-second minimums dip to **0.64–0.69 bar** in every hard
-   session (S7, S14, S18). In S7 there were 28 s of sub-1.5-bar dips at 8k+,
-   during which the car averaged **1.24 g lateral / 1.07 g longitudinal** vs
-   session averages of 0.53 / 0.50, the classic wet-sump pickup-uncovering
-   signature. Action: sump baffling / pickup / Accusump, a low-pressure alarm,
-   and a bearing inspection.
-2. **Cooling runs out on long runs.** Only the 7.6-minute S18 got hot, but it
-   hit **110.7 °C coolant** (112 s ≥ 100°, 67 s ≥ 105°, 22 s ≥ 110°) with oil
-   at 103 °C, and the temperature curve never plateaus. A 22-minute endurance
-   would overheat this package. Action: radiator capacity / fan & shroud
-   ducting.
-3. **Half the channel list is flat, including the valuable half.** 50 of 82
-   channels carried no signal all season: all four wheel speeds, vehicle
-   speed, wheel slip, gear position, GPS (every session is literally named
-   "NO GPS"), fuel trims, knock. No speed traces, lap times, or slip analysis
-   are possible from 2023 data. Action: wiring/logger config before the next
-   event, the single biggest data-quality lever.
-4. **Full throttle is barely used.** On real runs (60 s+ duration and 8k+ max
-   RPM, 7 of the 18 sessions qualify), wide-open throttle is only **2–7 %**
-   of samples against a 14,706 max RPM. Gearing or driver-coaching
-   conversation.
-5. **Grip ceiling:** peak lateral 1.86 g (S7), peak braking 1.74 g (S6), see
-   the friction circle on the Findings page.
+The findings themselves, with effect sizes and limits, are in
+[`reports/`](../reports/README.md).
 
 ## Model notes
 
@@ -108,8 +82,15 @@ model's measures and are reproducible from the Findings page.
   `Coolant Temp (C)`), Driver (`WOT Time %`, `WOT Time % (Real Runs)`), and
   Dynamics (peak/signed G measures for the friction circle). The 2026 car adds
   EV Season, EV Drivetrain, EV Power, EV Thermal, EV Cooling, and EV Health.
-  57 measures total, 27 of them EV.
+  69 measures total, 36 of them EV.
 - Channel-pinned measures (e.g. `Coolant Temp (C)`) filter
   `Sensors[sensor_name]` internally so visuals need no slicer or filter pane
-  entry; cross-channel measures align channels on `Readings[t_seconds]` via
-  `TREATAS`.
+  entry; cross-channel measures match on **both**
+  `Readings[session_id]` and `Readings[t_seconds]`. `t_seconds` restarts in every
+  session, so matching on it alone mixes sessions. `tests/test_powerbi_contract.py`
+  fails on any measure that does.
+- 2023 acceleration measures subtract the rest reading and undo a 37.25 degree logger
+  turn. The constants match `analysis/evidence.py`.
+- 37 measures, including the oil, g, throttle, and EV corrections, were run in Power BI
+  Desktop and compared with a separate pandas calculation, per session and in total, with
+  no differences.
