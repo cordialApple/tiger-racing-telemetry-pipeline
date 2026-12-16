@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Track Time by Session (min)'"
+                  "Value": "'Logged time by session (min)'"
                 }
               }
             }

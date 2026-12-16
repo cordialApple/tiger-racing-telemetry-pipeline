@@ -12,6 +12,12 @@ PAGES_DIR = config.ROOT / "powerbi" / "tiger-telemetry.Report" / "definition" / 
 _GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _FROM_RECORDS = re.compile(r"\{(?P<columns>[^{}]*)\},\s*MissingField\.UseNull")
 _QUOTED = re.compile(r'"([^"]+)"')
+_MEASURE = re.compile(r"^\tmeasure '(?P<name>[^']+)' =(?P<body>.*?)^\t\tlineageTag:", re.MULTILINE | re.DOTALL)
+_TIME_KEY = re.compile(
+    r"\b(?:ALL|DISTINCT|SUMMARIZE|SUMMARIZECOLUMNS|TREATAS|VALUES)"
+    r"\([^()]*Readings\[(?:t_seconds|ts)\][^()]*\)"
+)
+_TYPED_STATISTIC = re.compile(r"\b(?:r|rho|p|n)\s*[=<>]\s*[-+]?\d*\.?\d", re.IGNORECASE)
 
 CONTRACT = {
     "Sessions": SessionCatalog,
@@ -21,6 +27,7 @@ CONTRACT = {
 }
 DERIVED_IN_POWER_QUERY = {"channel_key"}
 SERVER_ONLY = {"loaded_at"}
+MIXED_PLATFORM_PAGES = {"Session Deep-Dive"}
 
 
 def tmdl(table: str) -> str:
@@ -139,7 +146,7 @@ def test_session_sort_key_does_not_assume_numeric_ids():
 
 def test_session_labels_use_event_local_time():
     text = tmdl("Sessions")
-    assert 'FORMAT(Sessions[started_at_local], "MMM d HH:mm")' in text
+    assert 'FORMAT(Sessions[started_at_local], "HH:mm:ss")' in text
     assert "started_at_local" in SessionCatalog.model_fields
 
 
@@ -148,3 +155,62 @@ def test_ev_measures_are_platform_scoped():
     for measure in ("EV Dead Channels", "EV Channel Rows", "EV Channel Count"):
         body = text.split(f"measure '{measure}'", 1)[1].split("displayFolder", 1)[0]
         assert 'Channels[platform] = "ev-2026"' in body, measure
+
+
+def test_session_labels_separate_2023_sessions_logged_in_the_same_minute():
+    label = tmdl("Sessions").split("column 'Session Label' =", 1)[1].split("\n", 1)[0]
+    assert 'IF(Sessions[platform] = "ice-2023", "S" & Sessions[session_id]' in label
+
+
+def unscoped_time_keys(body: str) -> list[str]:
+    return [call for call in _TIME_KEY.findall(body) if "Readings[session_id]" not in call]
+
+
+def test_measures_never_match_seconds_across_sessions():
+    assert unscoped_time_keys("VALUES(Readings[t_seconds])")
+    unscoped = {
+        match["name"]: calls
+        for path in TABLES_DIR.glob("*.tmdl")
+        for match in _MEASURE.finditer(path.read_text(encoding="utf-8"))
+        if (calls := unscoped_time_keys(match["body"]))
+    }
+    assert not unscoped, f"t_seconds repeats in every session, so match on session_id too: {unscoped}"
+
+
+def page_platforms(page: dict) -> set[str]:
+    platforms = set()
+    for entry in page.get("filterConfig", {}).get("filters", []):
+        column = entry.get("field", {}).get("Column", {})
+        entity = column.get("Expression", {}).get("SourceRef", {}).get("Entity")
+        if (entity, column.get("Property")) != ("Sessions", "platform"):
+            continue
+        for where in entry.get("filter", {}).get("Where", []):
+            for row in where["Condition"]["In"]["Values"]:
+                platforms.update(cell["Literal"]["Value"].strip("'") for cell in row)
+    return platforms
+
+
+def test_every_2023_page_is_filtered_to_the_2023_car():
+    pages = [json.loads(p.read_text(encoding="utf-8")) for p in PAGES_DIR.glob("*/page.json")]
+    scoped = {
+        page["displayName"]: page_platforms(page)
+        for page in pages
+        if not page["displayName"].startswith("EV ")
+        and page["displayName"] not in MIXED_PLATFORM_PAGES
+    }
+    assert scoped
+    assert {name: found for name, found in scoped.items() if found != {"ice-2023"}} == {}
+
+
+def visual_titles():
+    for path in visual_files():
+        visual = json.loads(path.read_text(encoding="utf-8"))["visual"]
+        for title in visual.get("visualContainerObjects", {}).get("title", []):
+            yield path.parent.name, title["properties"]["text"]["expr"]["Literal"]["Value"]
+
+
+def test_visual_titles_do_not_hardcode_statistics():
+    titles = dict(visual_titles())
+    assert titles
+    typed = {name: title for name, title in titles.items() if _TYPED_STATISTIC.search(title)}
+    assert not typed, f"a typed statistic goes stale when the data changes: {typed}"

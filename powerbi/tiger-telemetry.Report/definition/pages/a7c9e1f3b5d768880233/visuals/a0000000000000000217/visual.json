@@ -22,11 +22,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Overcurrent Trip Seconds"
+                  "Property": "Overcurrent Trip Events"
                 }
               },
-              "queryRef": "Readings.Overcurrent Trip Seconds",
-              "nativeQueryRef": "Overcurrent Trip Seconds"
+              "queryRef": "Readings.Overcurrent Trip Events",
+              "nativeQueryRef": "Overcurrent Trip Events"
             }
           ]
         }

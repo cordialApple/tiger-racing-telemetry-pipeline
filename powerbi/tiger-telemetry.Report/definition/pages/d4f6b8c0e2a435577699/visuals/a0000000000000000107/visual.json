@@ -19,6 +19,25 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
+                      "Entity": "Readings"
+                    }
+                  },
+                  "Property": "t_seconds"
+                }
+              },
+              "queryRef": "Readings.t_seconds",
+              "nativeQueryRef": "t_seconds",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
                       "Entity": "Sessions"
                     }
                   },
@@ -28,21 +47,6 @@
               "queryRef": "Sessions.Session Label",
               "nativeQueryRef": "Session Label",
               "active": true
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Readings"
-                    }
-                  },
-                  "Property": "t_seconds"
-                }
-              },
-              "queryRef": "Readings.t_seconds",
-              "nativeQueryRef": "t_seconds",
-              "active": false
             }
           ]
         },
@@ -99,7 +103,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Friction circle - long G vs lat G (1 Hz)'"
+                  "Value": "'Friction circle, corrected axes (1 s averages)'"
                 }
               }
             }

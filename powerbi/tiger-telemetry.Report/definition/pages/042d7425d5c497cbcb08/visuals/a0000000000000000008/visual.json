@@ -97,7 +97,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Peak G by Session'"
+                  "Value": "'Peak G by session (1 s averages, corrected axes)'"
                 }
               }
             }

@@ -22,11 +22,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Secs Motor Above 55C"
+                  "Property": "MC Temp High Seconds"
                 }
               },
-              "queryRef": "Readings.Secs Motor Above 55C",
-              "nativeQueryRef": "Secs Motor Above 55C"
+              "queryRef": "Readings.MC Temp High Seconds",
+              "nativeQueryRef": "MC Temp High Seconds"
             }
           ]
         }

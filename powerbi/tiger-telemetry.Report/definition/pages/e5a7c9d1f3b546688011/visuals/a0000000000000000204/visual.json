@@ -22,11 +22,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Peak DC Current (A)"
+                  "Property": "Peak Pack Current (A)"
                 }
               },
-              "queryRef": "Readings.Peak DC Current (A)",
-              "nativeQueryRef": "Peak DC Current (A)"
+              "queryRef": "Readings.Peak Pack Current (A)",
+              "nativeQueryRef": "Peak Pack Current (A)"
             }
           ]
         }

@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Motor temp over run time (s): each run starts where the last ended'"
+                  "Value": "'Motor temp over run time (s): after short stops the next run starts about where the last ended'"
                 }
               }
             }

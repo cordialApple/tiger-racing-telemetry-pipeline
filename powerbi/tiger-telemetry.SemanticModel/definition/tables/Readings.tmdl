@@ -7,17 +7,20 @@ table Readings
 		displayFolder: Telemetry
 		lineageTag: fec3f56e-5e9b-40f1-a07d-09ffe856775b
 
-	measure 'Avg Value' = AVERAGE(Readings[value])
+	/// Blank until one sensor is chosen, because sensors have different units.
+	measure 'Avg Value' = IF(HASONEVALUE(Readings[sensor_name]), AVERAGE(Readings[value]))
 		formatString: #,0.00
 		displayFolder: Telemetry
 		lineageTag: c5f5e3b4-3e8b-482d-9625-fd791a399d53
 
-	measure 'Peak Value' = MAX(Readings[max_value])
+	/// Blank until one sensor is chosen.
+	measure 'Peak Value' = IF(HASONEVALUE(Readings[sensor_name]), MAX(Readings[max_value]))
 		formatString: #,0.00
 		displayFolder: Telemetry
 		lineageTag: 97a3101f-988b-49e3-9919-e32d6d8290f8
 
-	measure 'Floor Value' = MIN(Readings[min_value])
+	/// Blank until one sensor is chosen.
+	measure 'Floor Value' = IF(HASONEVALUE(Readings[sensor_name]), MIN(Readings[min_value]))
 		formatString: #,0.00
 		displayFolder: Telemetry
 		lineageTag: c6b24435-7916-498b-b38f-6d30f3e07181
@@ -37,43 +40,62 @@ table Readings
 		displayFolder: Engine
 		lineageTag: 042488c6-fc5a-488e-a166-e006e2af2732
 
-	/// Minimum non-zero oil pressure, with engine-off rows excluded.
-	measure 'Min Oil Pressure (bar)' = CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Oil Pressure", Readings[min_value] > 0)
+	/// Lowest oil pressure in seconds where RPM never fell below 2000, matched within each session. The sensor reads just above zero with the engine off.
+	measure 'Min Oil Pressure (bar)' =
+			VAR running = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[min_value] >= 2000)
+			RETURN CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Oil Pressure", running)
 		formatString: 0.00
 		displayFolder: Engine
 		lineageTag: f5755937-ba7f-4c76-b3ac-13cfc07a5bd9
 
-	measure 'Avg Lambda' = CALCULATE(AVERAGE(Readings[value]), Sensors[sensor_name] = "ECU Lambda1")
+	/// Average lambda under load: seconds averaging 5000+ RPM and 20%+ throttle with no decel fuel cut, matched within each session.
+	measure 'Avg Lambda' =
+			VAR revs = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 5000)
+			VAR throttled = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU ThrottlePos", Readings[avg_value] >= 20)
+			VAR fuelled = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU DecelCutActi", Readings[max_value] = 0)
+			VAR loaded = INTERSECT(INTERSECT(revs, throttled), fuelled)
+			RETURN CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "ECU Lambda1", loaded)
 		formatString: 0.000
 		displayFolder: Engine
 		lineageTag: fd4effbf-450a-4449-93d8-1384cc473094
 
-	/// Share of 1 Hz samples at ≥90% throttle, i.e. wide-open-throttle time.
+	/// Share of seconds in which throttle touched 90%. About double the share of time spent at 90%. Shows 0% when never reached.
 	measure 'WOT Time %' =
-			VAR wot = CALCULATE(COUNTROWS(FILTER(Readings, Readings[max_value] >= 90)), Sensors[sensor_name] = "ECU ThrottlePos")
+			VAR wot = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "ECU ThrottlePos", Readings[max_value] >= 90)
 			VAR total = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "ECU ThrottlePos")
-			RETURN DIVIDE(wot, total)
+			RETURN DIVIDE(wot + 0, total)
 		formatString: 0.0%
 		displayFolder: Driver
 		lineageTag: 85e8bed0-a20b-4457-b2e5-3f949d1e7832
 
-	measure 'Max Brake (bar)' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Rear Brake")
+	/// Peak rear brake pressure in seconds where RPM stayed at 2000+, matched within each session. Drops a one-sample glitch with the engine stopped.
+	measure 'Max Brake (bar)' =
+			VAR running = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[min_value] >= 2000)
+			RETURN CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Rear Brake", running)
 		formatString: 0.0
 		displayFolder: Driver
 		lineageTag: f7ddfb37-fc3d-4bf2-a56b-83eb61fce50a
 
-	/// Peak absolute lateral acceleration, i.e. cornering grip.
-	measure 'Peak Lateral G' = CALCULATE(MAXX(Readings, MAX(ABS(Readings[min_value]), ABS(Readings[max_value]))), Sensors[sensor_name] = "LateralAcc")
+	/// Hardest 1-second average cornering, on axes corrected for the 37 degree logger mount. Short peaks are higher.
+	measure 'Peak Lateral G' =
+			VAR secs = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "LateralAcc")
+			RETURN MAXX(secs, ABS([Lat G (signed)]))
 		formatString: 0.00
 		displayFolder: Dynamics
 		lineageTag: 37fc4cf2-f5c8-4ead-85f9-00bfa857f103
 
-	measure 'Peak Accel G' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "InlineAcc")
+	/// Hardest 1-second average forward acceleration, on axes corrected for the 37 degree logger mount. Short peaks are higher.
+	measure 'Peak Accel G' =
+			VAR secs = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "InlineAcc")
+			RETURN MAXX(secs, [Long G (signed)])
 		formatString: 0.00
 		displayFolder: Dynamics
 		lineageTag: 2e27854a-769f-4758-bd80-7736e83e9484
 
-	measure 'Peak Braking G' = CALCULATE(ABS(MIN(Readings[min_value])), Sensors[sensor_name] = "InlineAcc")
+	/// Hardest 1-second average braking, on axes corrected for the 37 degree logger mount. Short peaks are higher.
+	measure 'Peak Braking G' =
+			VAR secs = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "InlineAcc")
+			RETURN MAXX(secs, -[Long G (signed)])
 		formatString: 0.00
 		displayFolder: Dynamics
 		lineageTag: 29a5ba1a-d256-4647-a507-fda72ac9a4b7
@@ -95,31 +117,57 @@ table Readings
 		displayFolder: Engine
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60002
 
-	/// Seconds where oil pressure dipped below 1.5 bar while RPM held 8000+, the oil-starvation exposure window.
+	/// Seconds averaging 8000+ RPM in which oil pressure touched below 1.5 bar, matched within each session. Time actually below 1.5 bar is about a fifth of this.
 	measure 'Oil Dip Seconds (8k RPM)' =
-			VAR hot = CALCULATETABLE(VALUES(Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
-			VAR dip = CALCULATETABLE(VALUES(Readings[t_seconds]), Sensors[sensor_name] = "Oil Pressure", Readings[min_value] < 1.5)
+			VAR hot = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
+			VAR dip = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Oil Pressure", Readings[min_value] < 1.5)
 			RETURN COUNTROWS(INTERSECT(hot, dip))
 		formatString: #,0
 		displayFolder: Engine
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60003
 
-	/// Lowest 1-second oil pressure during seconds where RPM held 8000+.
+	/// Lowest oil pressure in seconds averaging 8000+ RPM, matched within each session.
 	measure 'Min Oil P at 8k (bar)' =
-			VAR hot = CALCULATETABLE(VALUES(Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
-			RETURN CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Oil Pressure", TREATAS(hot, Readings[t_seconds]))
+			VAR hot = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
+			RETURN CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Oil Pressure", hot)
 		formatString: 0.00
 		displayFolder: Engine
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60004
 
-	/// Signed lateral acceleration (1 Hz average), for the friction-circle scatter.
-	measure 'Lat G (signed)' = CALCULATE(AVERAGE(Readings[value]), Sensors[sensor_name] = "LateralAcc")
+	/// Average per-second peak rear brake pressure in 8000+ RPM seconds where oil pressure touched below 1.5 bar. Mean of session averages.
+	measure 'Rear Brake, Low-Oil Secs (bar)' =
+			VAR hot = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
+			VAR dip = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Oil Pressure", Readings[min_value] < 1.5)
+			VAR picked = INTERSECT(hot, dip)
+			RETURN AVERAGEX(VALUES(Sessions[session_id]), CALCULATE(AVERAGE(Readings[max_value]), Sensors[sensor_name] = "Rear Brake", picked))
+		formatString: 0.0
+		displayFolder: Engine
+		lineageTag: b7c40f28-91da-4e53-8a6b-2d0e9f5c7314
+
+	/// Same as Rear Brake, Low-Oil Secs, for the 8000+ RPM seconds where oil pressure stayed at 1.5 bar or more.
+	measure 'Rear Brake, Other 8k Secs (bar)' =
+			VAR hot = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
+			VAR dip = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Oil Pressure", Readings[min_value] < 1.5)
+			VAR picked = EXCEPT(hot, dip)
+			RETURN AVERAGEX(VALUES(Sessions[session_id]), CALCULATE(AVERAGE(Readings[max_value]), Sensors[sensor_name] = "Rear Brake", picked))
+		formatString: 0.0
+		displayFolder: Engine
+		lineageTag: 5d1e7a94-3c62-4b8f-9e07-a4f2c86b1d35
+
+	/// Cornering acceleration in g. Same zero and mount correction as Long G (signed).
+	measure 'Lat G (signed)' =
+			VAR inl = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "InlineAcc")
+			VAR lat = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "LateralAcc")
+			RETURN IF(NOT ISBLANK(inl) && NOT ISBLANK(lat), 0.6053 * (inl + 0.1695) - 0.7960 * (lat + 0.1810))
 		formatString: 0.00
 		displayFolder: Dynamics
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60005
 
-	/// Signed longitudinal acceleration (1 Hz average), for the friction-circle scatter.
-	measure 'Long G (signed)' = CALCULATE(AVERAGE(Readings[value]), Sensors[sensor_name] = "InlineAcc")
+	/// Forward acceleration in g, braking negative. Rest zero removed and 37.25 degree logger mount undone. 2023 car only.
+	measure 'Long G (signed)' =
+			VAR inl = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "InlineAcc")
+			VAR lat = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "LateralAcc")
+			RETURN IF(NOT ISBLANK(inl) && NOT ISBLANK(lat), -(0.7960 * (inl + 0.1695) + 0.6053 * (lat + 0.1810)))
 		formatString: 0.00
 		displayFolder: Dynamics
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60006
@@ -132,11 +180,17 @@ table Readings
 		displayFolder: Driver
 		lineageTag: 3f8a1c2e-9b4d-4e6f-a1b2-c3d4e5f60007
 
-	/// Peak motor speed. Negative values are regen or reverse, so this is the forward peak.
+	/// Peak forward motor speed. Negative values are reverse rotation, not regen.
 	measure 'Max Motor RPM' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Motor RPM")
 		formatString: #,0
 		displayFolder: EV Drivetrain
 		lineageTag: 00000064-e026-4000-8000-000000000064
+
+	/// Minutes with the motor at 100 rpm or more. EV Track Time (min) is logged time, parked time included.
+	measure 'EV Motor Turning (min)' = DIVIDE(CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Motor RPM", Readings[max_value] >= 100), 60)
+		formatString: #,0.0
+		displayFolder: EV Season
+		lineageTag: 00000144-e026-4000-8000-000000000144
 
 	measure 'Max MC Duty %' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "MC Duty Cycle")
 		formatString: 0.0
@@ -148,11 +202,17 @@ table Readings
 		displayFolder: EV Drivetrain
 		lineageTag: 00000066-e026-4000-8000-000000000066
 
-	/// Motor speed negative. Some of this is reverse rotation, not recovered energy.
-	measure 'Regen Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Motor RPM", Readings[min_value] < 0)
+	/// Seconds where the pack took more than 1 A of charge at any sample. Pack_Current is positive on discharge.
+	measure 'Regen Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Pack_Current", Readings[min_value] < -1)
 		formatString: #,0
 		displayFolder: EV Drivetrain
 		lineageTag: 00000067-e026-4000-8000-000000000067
+
+	/// Seconds with the motor turning backwards. The pack never charges in any of them, so this is not regen.
+	measure 'Reverse Roll Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Motor RPM", Readings[min_value] < 0)
+		formatString: #,0
+		displayFolder: EV Drivetrain
+		lineageTag: 00000140-e026-4000-8000-000000000140
 
 	measure 'Peak DC Current (A)' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "DC Current")
 		formatString: 0.0
@@ -169,24 +229,28 @@ table Readings
 		displayFolder: EV Power
 		lineageTag: 0000006a-e026-4000-8000-00000000006a
 
-	/// Low-voltage supply floor; a sag here trips the LV Low alarm.
+	/// Lowest low-voltage supply reading.
 	measure 'Min LV Battery (V)' = CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "VBAT")
 		formatString: 0.00
 		displayFolder: EV Power
 		lineageTag: 0000006b-e026-4000-8000-00000000006b
 
-	measure 'Max Pack SOC %' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Pack_SOC")
+	/// Not state of charge. Pack_SOC repeats TSB HighTemp, a pack temperature.
+	measure 'Max Pack SOC % (INVALID)' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Pack_SOC")
+		isHidden
 		formatString: 0
 		displayFolder: EV Power
 		lineageTag: 0000006c-e026-4000-8000-00000000006c
 
-	measure 'Min Pack SOC %' = CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Pack_SOC")
+	/// Not state of charge. Zero means the battery system was off, so zeros are left out.
+	measure 'Min Pack SOC % (INVALID)' = CALCULATE(MIN(Readings[min_value]), Sensors[sensor_name] = "Pack_SOC", Readings[min_value] > 0)
+		isHidden
 		formatString: 0
 		displayFolder: EV Power
 		lineageTag: 0000006d-e026-4000-8000-00000000006d
 
-	/// Not state of charge. Pack_SOC is byte-identical to TSB HighTemp, a pack temperature.
-	measure 'SOC Drop % (INVALID)' = [Max Pack SOC %] - [Min Pack SOC %]
+	/// Not state of charge. Pack_SOC repeats TSB HighTemp, a pack temperature.
+	measure 'SOC Drop % (INVALID)' = [Max Pack SOC % (INVALID)] - [Min Pack SOC % (INVALID)]
 		isHidden
 		formatString: 0
 		displayFolder: EV Power
@@ -217,9 +281,13 @@ table Readings
 		displayFolder: EV Thermal
 		lineageTag: 00000073-e026-4000-8000-000000000073
 
-	/// Heat actually rejected by the radiator: inlet minus outlet.
-	measure 'Cooling Delta C' = [Max Rad In Temp C] - [Max Rad Out Temp C]
-		formatString: 0
+	/// Mean radiator inlet minus outlet over the same seconds, while the motor turns at 100 rpm or more. A temperature difference, not heat.
+	measure 'Cooling Delta C' =
+			VAR moving = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Motor RPM", Readings[max_value] >= 100)
+			VAR radIn = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "RadIn_Temp", moving)
+			VAR radOut = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "RadOut_Tem", moving)
+			RETURN IF(NOT ISEMPTY(moving), radIn - radOut)
+		formatString: 0.0
 		displayFolder: EV Thermal
 		lineageTag: 00000074-e026-4000-8000-000000000074
 
@@ -238,37 +306,66 @@ table Readings
 		displayFolder: EV Thermal
 		lineageTag: 00000077-e026-4000-8000-000000000077
 
-	/// Median rejects the 1.26% of samples that are inverter EMI spikes, unlike MAX.
+	/// Seconds with the car's own 60 C controller flag on.
+	measure 'MC Temp High Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "MC Temp High", Readings[max_value] = 1)
+		formatString: #,0
+		displayFolder: EV Thermal
+		lineageTag: 00000142-e026-4000-8000-000000000142
+
+	/// Seconds with the car's own 60 C motor flag on.
+	measure 'Motor Temp High Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Motor Temp High", Readings[max_value] = 1)
+		formatString: #,0
+		displayFolder: EV Thermal
+		lineageTag: 00000143-e026-4000-8000-000000000143
+
+	/// Median of 1-second averages. Barely moved by the sensor's spikes, unlike the maximum.
 	measure 'Median Flowrate' = MEDIANX(CALCULATETABLE(Readings, Sensors[sensor_name] = "Flowrate"), Readings[avg_value])
 		formatString: 0.0
 		displayFolder: EV Cooling
 		lineageTag: 00000130-e026-4000-8000-000000000130
 
-	/// Share of flowrate samples above the sensor's 40 L/min physical range.
-	measure 'Flowrate Spike %' = ```
-			VAR All = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Flowrate")
-			VAR Spikes = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Flowrate", Readings[max_value] > 40)
-			RETURN DIVIDE(Spikes, All)
+	/// Share of seconds holding at least one flow reading above 40. The raw-sample share is lower: 1.26%.
+	measure 'Flowrate Spike Seconds %' = ```
+			VAR flowSecs = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Flowrate")
+			VAR spikeSecs = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Flowrate", Readings[max_value] > 40)
+			RETURN DIVIDE(spikeSecs, flowSecs)
 			```
 		formatString: 0.00%
 		displayFolder: EV Cooling
 		lineageTag: 00000131-e026-4000-8000-000000000131
 
+	/// Largest raw reading, spikes included. Shows the sensor fault, never a real flow.
 	measure 'Max Flowrate' = CALCULATE(MAX(Readings[max_value]), Sensors[sensor_name] = "Flowrate")
 		formatString: #,0
 		displayFolder: EV Cooling
 		lineageTag: 00000078-e026-4000-8000-000000000078
 
-	measure 'Avg Flowrate' = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "Flowrate")
+	/// Mean over seconds with no reading above 40.
+	measure 'Avg Flowrate' = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "Flowrate", Readings[max_value] <= 40)
 		formatString: 0.0
 		displayFolder: EV Cooling
 		lineageTag: 00000079-e026-4000-8000-000000000079
 
-	/// DTI code 4 only. Code 2 is 'undervoltage', which just means the tractive system is off.
+	/// Seconds holding at least one fault 4 (overcurrent) sample. Not time in fault and not a trip count.
 	measure 'Overcurrent Trip Seconds' = CALCULATE(COUNTROWS(Readings), Sensors[sensor_name] = "Fault Code", Readings[max_value] = 4)
 		formatString: #,0
 		displayFolder: EV Health
 		lineageTag: 0000007a-e026-4000-8000-00000000007a
+
+	/// Separate fault 4 trips: fault seconds with no fault in the second before, in the same session.
+	measure 'Overcurrent Trip Events' =
+			VAR faultSecs = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Fault Code", Readings[max_value] = 4)
+			VAR starts =
+				FILTER(
+					faultSecs,
+					VAR thisSession = Readings[session_id]
+					VAR thisSecond = Readings[t_seconds]
+					RETURN ISEMPTY(FILTER(faultSecs, Readings[session_id] = thisSession && ROUND(thisSecond - Readings[t_seconds], 0) = 1))
+				)
+			RETURN COUNTROWS(starts)
+		formatString: #,0
+		displayFolder: EV Health
+		lineageTag: 00000141-e026-4000-8000-000000000141
 
 	column channel_key
 		dataType: string

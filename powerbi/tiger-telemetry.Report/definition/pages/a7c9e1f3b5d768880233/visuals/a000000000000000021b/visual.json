@@ -19,14 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Channels"
+                      "Entity": "Sensors"
                     }
                   },
-                  "Property": "has_signal"
+                  "Property": "is_live"
                 }
               },
-              "queryRef": "Channels.has_signal",
-              "nativeQueryRef": "has_signal",
+              "queryRef": "Sensors.is_live",
+              "nativeQueryRef": "is_live",
               "active": true
             }
           ]
@@ -41,11 +41,11 @@
                       "Entity": "Channels"
                     }
                   },
-                  "Property": "EV Channel Rows"
+                  "Property": "EV Channel Count"
                 }
               },
-              "queryRef": "Channels.EV Channel Rows",
-              "nativeQueryRef": "Channel Count"
+              "queryRef": "Channels.EV Channel Count",
+              "nativeQueryRef": "EV Channel Count"
             }
           ]
         }
@@ -65,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'EV channels: live (True) vs flat (False)'"
+                  "Value": "'EV channels: ever non-zero (True) vs always zero (False)'"
                 }
               }
             }
