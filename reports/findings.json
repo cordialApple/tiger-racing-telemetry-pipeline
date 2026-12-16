@@ -70,6 +70,76 @@
     "detail": "observed 0 to 4132, spec is 0 to 40"
   },
   {
+    "check_id": "signals.axis_misaligned",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "InlineAcc",
+    "detail": "turned 38 degrees from the braking direction and reads positive under braking, median of 7 recordings"
+  },
+  {
+    "check_id": "signals.identical_channels",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "ECU IgnitionAng1 dup 1",
+    "detail": "same value as ECU IgnitionAng1 dup 2, ECU IgnitionAng2 dup 1, ECU IgnitionAng2 dup 2 in all 40,460 samples, so one is a repeat or carries the wrong name"
+  },
+  {
+    "check_id": "signals.identical_channels",
+    "severity": "warning",
+    "scope": "2026",
+    "subject": "Pack_SOC",
+    "detail": "same value as TSB HighTemp in all 11,913 samples, so one is a repeat or carries the wrong name"
+  },
+  {
+    "check_id": "signals.isolated_spike",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "ECU Lambda1",
+    "detail": "1 single-sample spikes in 1 recordings, largest 4.6327"
+  },
+  {
+    "check_id": "signals.isolated_spike",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "Rear Brake",
+    "detail": "1 single-sample spikes in 1 recordings, largest 72.9145"
+  },
+  {
+    "check_id": "signals.isolated_spike",
+    "severity": "warning",
+    "scope": "2026",
+    "subject": "Flowrate",
+    "detail": "47 single-sample spikes in 7 recordings, largest 4132"
+  },
+  {
+    "check_id": "signals.level_code",
+    "severity": "warning",
+    "scope": "2026",
+    "subject": "CAN1 ERRORS",
+    "detail": "only takes 16, 19, 24, 32, so treat it as a code and do not average it"
+  },
+  {
+    "check_id": "signals.rest_offset",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "InlineAcc",
+    "detail": "reads -0.17 g at rest, median of 14 recordings"
+  },
+  {
+    "check_id": "signals.rest_offset",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "LateralAcc",
+    "detail": "reads -0.18 g at rest, median of 14 recordings"
+  },
+  {
+    "check_id": "signals.rest_offset",
+    "severity": "warning",
+    "scope": "2023",
+    "subject": "VerticalAcc",
+    "detail": "three axes total 2.96 g at rest, gravity alone is 1 g, median of 14 recordings"
+  },
+  {
     "check_id": "integrity.schema_drift",
     "severity": "info",
     "scope": "2026",
@@ -572,5 +642,26 @@
     "scope": "2026",
     "subject": "Yaw Rate",
     "detail": "constant at 0 across 339 samples"
+  },
+  {
+    "check_id": "signals.axis_misaligned",
+    "severity": "info",
+    "scope": "2026",
+    "subject": "ACC Long",
+    "detail": "not checkable: 0 of 1 recordings have both braking and throttle, 3 needed"
+  },
+  {
+    "check_id": "signals.boolean_not_binary",
+    "severity": "info",
+    "scope": "2023",
+    "subject": "ECU DecelCutActi",
+    "detail": "1,418 of 40,460 samples are neither 0 nor 1, range 0 to 1"
+  },
+  {
+    "check_id": "signals.boolean_not_binary",
+    "severity": "info",
+    "scope": "2023",
+    "subject": "ECU EngLimitAct",
+    "detail": "1,056 of 40,460 samples are neither 0 nor 1, range 0 to 2"
   }
 ]

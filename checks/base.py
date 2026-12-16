@@ -1,7 +1,7 @@
 import importlib
 import pkgutil
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 SEVERITIES = ("error", "warning", "info")
@@ -20,6 +20,7 @@ class Finding:
 class CheckContext:
     profiles: dict
     specs: list
+    recordings: dict = field(default_factory=dict)
 
 
 class Check(Protocol):

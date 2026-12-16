@@ -18,6 +18,7 @@ from parser.registry import default_registry
 from parser.specs import SpecLoader
 from parser.validator import SensorValidator
 from profiling.profiler import Profiler
+from profiling.recordings import load_recordings
 from profiling.render import draft_specs, report
 
 
@@ -71,8 +72,12 @@ def profile(path=None):
 
 
 def check(path=None) -> int:
-    profiles = {drop.name: Profiler().run(drop) for drop in drop_dirs(path)}
-    findings = run_checks(CheckContext(profiles=profiles, specs=SpecLoader().load()))
+    drops = drop_dirs(path)
+    findings = run_checks(CheckContext(
+        profiles={drop.name: Profiler().run(drop) for drop in drops},
+        specs=SpecLoader().load(),
+        recordings={drop.name: load_recordings(drop) for drop in drops},
+    ))
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.REPORTS_DIR / "findings.json").write_text(
         json.dumps([asdict(f) for f in findings], indent=2, ensure_ascii=False) + "\n",
