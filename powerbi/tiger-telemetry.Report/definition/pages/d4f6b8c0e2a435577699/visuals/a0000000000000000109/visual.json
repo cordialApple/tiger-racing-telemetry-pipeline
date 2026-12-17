@@ -38,14 +38,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sensors"
+                      "Entity": "Channels"
                     }
                   },
-                  "Property": "Sensor Count"
+                  "Property": "ICE Channel Count"
                 }
               },
-              "queryRef": "Sensors.Sensor Count",
-              "nativeQueryRef": "Sensor Count"
+              "queryRef": "Channels.ICE Channel Count",
+              "nativeQueryRef": "ICE Channel Count"
             }
           ]
         }
@@ -65,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Channels: live (True) vs flat (False)'"
+                  "Value": "'2023 channels: ever non-zero (True) vs always zero (False)'"
                 }
               }
             }

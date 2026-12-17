@@ -8,13 +8,13 @@
 [![Power BI](https://img.shields.io/badge/Power%20BI-dashboard-f2c811.svg)](https://powerbi.microsoft.com)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-![EV Drive Day](reports/ev-drive-day.png)
+![2023 Findings](reports/findings.png)
 
 ## What it is
 
 Telemetry from two Formula SAE cars, one directory per season under `data/raw/`:
 
-- **2023**: combustion car, AiM logger, 18 sessions from one evening at UTA
+- **2023**: combustion car, AiM logger, 18 sessions from one afternoon at UTA
   Autocross on Oct 7 2023.
 - **2026**: electric car, CAN logger, 26 files from the Jul 18 drive day, nested
   by event and driver. Disjoint channel set from 2023; no channel names overlap.
@@ -28,7 +28,7 @@ SQL views to Power BI. The dashboard above is the payoff.
 - **TimescaleDB hypertable.** Long-format `(ts, session_id, sensor_name, value)` with a 1 Hz continuous aggregate.
 - **Typed REST API.** FastAPI endpoints with fixed, Pydantic-validated column sets for Power BI.
 - **Per-file error isolation.** One bad session fails alone; the rest of the batch loads.
-- **Findings that matter.** 2023 surfaced oil starvation under cornering, cooling limits, dead channels, and low throttle usage. 2026 surfaced coolant flow at ~40% of the inverter minimum, peak temperature driven by heat soak rather than driving, inverter overcurrent trips, and a BMS channel labelled `Pack_SOC` that is really a pack temperature. See [`reports/`](reports/README.md).
+- **Findings that matter.** 2023 surfaced oil pressure loss under braking, dead channels, a logger mounted 37 degrees off axis, and low throttle usage. 2026 surfaced coolant flow reading zero for 14% of the driving, inverter overcurrent trips, and a BMS channel labelled `Pack_SOC` that is really a pack temperature. See [`reports/`](reports/README.md).
 
 ## Architecture
 
@@ -73,10 +73,11 @@ Defaults live in `config.py` and are overridable via `PGHOST`, `PGPORT`,
 config.py         centralized paths, API host/port, and DB connection defaults
 profiling/        DB-free dataset profiler, markdown report, draft spec generator
 checks/           discoverable data checks that regenerate reports/findings.*
+analysis/         effect sizes behind the findings
 profiles/         committed golden profiles, one per drop, diffed by CI
 data/raw/2023/    AiM CSV exports from the 2023 combustion car (one file per session)
 data/raw/2026/    CAN logger exports from the 2026 EV, nested <event>/<driver>/
-data/processed/   files move here after a successful load, mirroring the raw layout
+data/processed/   loaded files move here when ARCHIVE_PROCESSED=1
 parser/           CSV cleaner, AiM parser, sensor spec loader, advisory validator
 db/               psycopg connection, schema (.sql per table), repository, views/
 loader/           ingestion pipeline (per-file error isolation)
@@ -85,7 +86,7 @@ powerbi/          PBIP project (TMDL semantic model + PBIR report), the dashboar
 reports/          rendered Power BI dashboards (screenshots) and findings writeup
 docs/             sensorspecs-<platform>.md (advisory sensor ranges, one per car)
 tests/            pytest suite; db-marked tests skip without a reachable TimescaleDB
-main.py           entrypoint (profile / check / ingest / serve / all)
+main.py           entrypoint (profile / check / evidence / ingest / serve / all)
 ```
 
 ## Usage
@@ -93,12 +94,13 @@ main.py           entrypoint (profile / check / ingest / serve / all)
 ```
 python main.py profile   # profile every drop under data/raw, refresh profiles/ and reports/
 python main.py check     # run checks/, rewrite reports/findings.*, exit 1 on any error
+python main.py evidence  # write effect sizes to reports/evidence.json
 python main.py ingest    # apply schema, then load every file in data/raw
 python main.py serve     # start the REST API
 python main.py all       # ingest then serve (default)
 ```
 
-Both `profile` and `check` are database-free. Profile a new drop before ingesting
+`profile`, `check`, and `evidence` are database-free. Profile a new drop before ingesting
 it: the profile records the channel set, sample spacing, duplicate groups, and
 per-channel extremes, and CI fails when a fresh run stops matching the committed
 copy in `profiles/`.
@@ -109,9 +111,8 @@ so re-running skips files already loaded.
 A file that fails to parse or load is reported and left in `data/raw` for retry,
 and the rest of the batch continues.
 
-`data/raw` is a committed corpus, so ingest leaves it alone; the content hash
-already prevents double-loading. Set `ARCHIVE_PROCESSED=1` to restore the old
-behaviour of moving loaded files into `data/processed/`.
+`data/raw` is committed, so ingest leaves it alone. Set `ARCHIVE_PROCESSED=1` to move
+loaded files into `data/processed/`.
 
 ## Data Model
 

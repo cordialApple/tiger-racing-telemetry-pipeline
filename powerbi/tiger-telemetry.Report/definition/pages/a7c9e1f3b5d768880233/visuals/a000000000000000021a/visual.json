@@ -41,11 +41,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Peak DC Current (A)"
+                  "Property": "Peak Pack Current (A)"
                 }
               },
-              "queryRef": "Readings.Peak DC Current (A)",
-              "nativeQueryRef": "Peak DC Current (A)"
+              "queryRef": "Readings.Peak Pack Current (A)",
+              "nativeQueryRef": "Peak Pack Current (A)"
             }
           ]
         },
@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Peak DC current vs max MC temp: no relationship (r=-0.03, p=0.92)'"
+                  "Value": "'Peak pack current vs max controller temp by session: no clear link across driven sessions'"
                 }
               }
             }
@@ -92,5 +92,57 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e4a1c07d93b25f680a1b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Readings"
+              }
+            },
+            "Property": "Peak Pack Current (A)"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "r",
+              "Entity": "Readings",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 1,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "r"
+                        }
+                      },
+                      "Property": "Peak Pack Current (A)"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0D"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

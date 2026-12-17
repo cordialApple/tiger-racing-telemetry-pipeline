@@ -1,0 +1,30 @@
+/// Rear brake pressure bands used as a chart axis. Not related to other tables; measures read Low and High.
+table BrakeLevels
+	lineageTag: 5fb7477f-9bac-4b63-baad-065b5e74ffc5
+
+	column 'Rear Brake (bar)'
+		lineageTag: 7ead2b18-3150-4eb9-a580-303e57b240f4
+		isNameInferred
+		sourceColumn: [Rear Brake (bar)]
+		sortByColumn: Low
+
+	column Low
+		isHidden
+		lineageTag: d6004c86-be68-4489-8091-55fd363f06dc
+		isNameInferred
+		sourceColumn: [Low]
+
+	column High
+		isHidden
+		lineageTag: 9b42b160-7220-42b0-9a9a-6752bf5fb6a2
+		isNameInferred
+		sourceColumn: [High]
+
+	partition BrakeLevels_Partition = calculated
+		mode: import
+		source =
+				DATATABLE(
+				    "Rear Brake (bar)", STRING, "Low", INTEGER, "High", INTEGER,
+				    { {"under 2", -1000, 2}, {"2 to 10", 2, 10}, {"10 to 15", 10, 15}, {"over 15", 15, 1000} }
+				)
+

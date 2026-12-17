@@ -8,6 +8,7 @@ from pathlib import Path
 import uvicorn
 
 import config
+from analysis.evidence import build_evidence
 from checks.base import SEVERITIES, CheckContext, run_checks
 from checks.render import report as findings_report
 from db.connection import Database
@@ -18,6 +19,7 @@ from parser.registry import default_registry
 from parser.specs import SpecLoader
 from parser.validator import SensorValidator
 from profiling.profiler import Profiler
+from profiling.recordings import load_recordings
 from profiling.render import draft_specs, report
 
 
@@ -71,8 +73,12 @@ def profile(path=None):
 
 
 def check(path=None) -> int:
-    profiles = {drop.name: Profiler().run(drop) for drop in drop_dirs(path)}
-    findings = run_checks(CheckContext(profiles=profiles, specs=SpecLoader().load()))
+    drops = drop_dirs(path)
+    findings = run_checks(CheckContext(
+        profiles={drop.name: Profiler().run(drop) for drop in drops},
+        specs=SpecLoader().load(),
+        recordings={drop.name: load_recordings(drop) for drop in drops},
+    ))
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     (config.REPORTS_DIR / "findings.json").write_text(
         json.dumps([asdict(f) for f in findings], indent=2, ensure_ascii=False) + "\n",
@@ -86,6 +92,15 @@ def check(path=None) -> int:
     return 1 if counts.get("error") else 0
 
 
+def evidence():
+    result = build_evidence(*(load_recordings(config.RAW_DIR / drop) for drop in ("2023", "2026")))
+    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    (config.REPORTS_DIR / "evidence.json").write_text(
+        json.dumps(result, indent=2, default=float) + "\n", encoding="utf-8"
+    )
+    print(f"wrote {len(result)} findings to reports/evidence.json")
+
+
 def serve():
     uvicorn.run("api.app:app", host=config.API_HOST, port=config.API_PORT)
 
@@ -93,7 +108,7 @@ def serve():
 def main():
     parser = argparse.ArgumentParser(description="FSAE telemetry pipeline")
     parser.add_argument("command", nargs="?", default="all",
-                        choices=["profile", "check", "ingest", "serve", "all"])
+                        choices=["profile", "check", "evidence", "ingest", "serve", "all"])
     parser.add_argument("path", nargs="?",
                         help="drop directory (default: every one under data/raw)")
     args = parser.parse_args()
@@ -102,6 +117,9 @@ def main():
         return
     if args.command == "check":
         sys.exit(check(args.path))
+    if args.command == "evidence":
+        evidence()
+        return
     if args.command in ("ingest", "all"):
         ingest(Database())
     if args.command in ("serve", "all"):

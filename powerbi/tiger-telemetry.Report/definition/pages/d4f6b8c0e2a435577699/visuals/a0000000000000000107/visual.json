@@ -9,7 +9,7 @@
     "width": 420
   },
   "visual": {
-    "visualType": "scatterChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -19,48 +19,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sessions"
+                      "Entity": "BrakeLevels"
                     }
                   },
-                  "Property": "Session Label"
+                  "Property": "Rear Brake (bar)"
                 }
               },
-              "queryRef": "Sessions.Session Label",
-              "nativeQueryRef": "Session Label",
-              "active": true
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Readings"
-                    }
-                  },
-                  "Property": "t_seconds"
-                }
-              },
-              "queryRef": "Readings.t_seconds",
-              "nativeQueryRef": "t_seconds",
-              "active": false
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Readings"
-                    }
-                  },
-                  "Property": "Long G (signed)"
-                }
-              },
-              "queryRef": "Readings.Long G (signed)",
-              "nativeQueryRef": "Long G (signed)",
+              "queryRef": "BrakeLevels.Rear Brake (bar)",
+              "nativeQueryRef": "Rear Brake (bar)",
               "active": true
             }
           ]
@@ -75,15 +41,48 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Lat G (signed)"
+                  "Property": "Oil P by Brake Level (bar)"
                 }
               },
-              "queryRef": "Readings.Lat G (signed)",
-              "nativeQueryRef": "Lat G (signed)"
+              "queryRef": "Readings.Oil P by Brake Level (bar)",
+              "nativeQueryRef": "Oil P by Brake Level (bar)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "BrakeLevels"
+                  }
+                },
+                "Property": "Rear Brake (bar)"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
+    },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -99,7 +98,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Friction circle - long G vs lat G (1 Hz)'"
+                  "Value": "'Harder braking, lower oil pressure (bar): average low in 8k+ RPM seconds'"
                 }
               }
             }

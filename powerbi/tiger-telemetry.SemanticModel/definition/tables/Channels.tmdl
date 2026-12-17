@@ -13,23 +13,29 @@ table Channels
 		displayFolder: Health
 		lineageTag: 67cc9f08-de54-48e9-97e2-34152af2f75f
 
-	/// Share of channels carrying signal, i.e. sensor wiring health.
+	/// Share of channels that were ever non-zero. Zero is not always a fault.
 	measure 'Channel Health %' = DIVIDE([Live Channels], [Channel Count])
 		formatString: 0.0%
 		displayFolder: Health
 		lineageTag: 9206cf4d-92f0-4c23-b611-8bac3720c40d
+
+	/// Distinct 2023 channels, so the donut does not count both cars.
+	measure 'ICE Channel Count' = CALCULATE(DISTINCTCOUNT(Channels[sensor_name]), Channels[platform] = "ice-2023")
+		formatString: #,0
+		displayFolder: Health
+		lineageTag: 6d0f3b52-7c41-4e0a-9a35-2f1b8c7d4e90
 
 	measure 'EV Channel Health %' = CALCULATE([Channel Health %], Channels[platform] = "ev-2026")
 		formatString: 0.0%
 		displayFolder: EV Health
 		lineageTag: 0000012c-e026-4000-8000-00000000012c
 
-	/// Channels wired but flat for the whole drive day.
-	/// Distinct channels flat in every session, not session x channel rows.
+	/// Distinct channels at zero in every session, leaving out alarm and error channels where zero is healthy.
 	measure 'EV Dead Channels' = ```
 			VAR EV = CALCULATETABLE(VALUES(Channels[sensor_name]), Channels[platform] = "ev-2026")
 			VAR Live = CALCULATETABLE(VALUES(Channels[sensor_name]), Channels[platform] = "ev-2026", Channels[has_signal] = TRUE())
-			RETURN COUNTROWS(EXCEPT(EV, Live))
+			VAR ZeroIsHealthy = {"LV Low", "WATER T ALM", "ALARMS1", "CAN2 ERRORS"}
+			RETURN COUNTROWS(EXCEPT(EXCEPT(EV, Live), ZeroIsHealthy))
 			```
 		formatString: #,0
 		displayFolder: EV Health

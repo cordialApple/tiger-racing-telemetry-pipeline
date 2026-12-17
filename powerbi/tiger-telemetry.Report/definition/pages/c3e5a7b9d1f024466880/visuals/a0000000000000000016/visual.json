@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'WOT Time by Session'"
+                  "Value": "'Share of seconds touching 90% throttle by session'"
                 }
               }
             }

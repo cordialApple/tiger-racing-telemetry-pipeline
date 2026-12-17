@@ -115,8 +115,8 @@ table Sessions
 		isHidden
 		lineageTag: 062d0a65-5d62-4c3a-9f46-47494488e4a9
 
-	/// Logger session names are mostly 'NO GPS', so label by start time and driver.
-	column 'Session Label' = FORMAT(Sessions[started_at_local], "MMM d HH:mm") & " · " & COALESCE(Sessions[racer], Sessions[session_id])
+	/// Unique per session: start time, driver, and session number on the 2023 car, whose logger only records the minute.
+	column 'Session Label' = IF(Sessions[platform] = "ice-2023", "S" & Sessions[session_id] & " · " & FORMAT(Sessions[started_at_local], "HH:mm"), FORMAT(Sessions[started_at_local], "HH:mm:ss") & " " & COALESCE(Sessions[racer], Sessions[session_id])) & " · " & FORMAT(Sessions[started_at_local], "MMM d")
 		lineageTag: 8c31f89c-7834-43fb-81b6-fca555fcbc1e
 		sortByColumn: session_no
 

@@ -1,0 +1,261 @@
+{
+  "low_oil": {
+    "sessions": [
+      {
+        "session": "4",
+        "low_oil_seconds": 20,
+        "lowest_bar": 0.6825,
+        "rear_brake_bar": [
+          14.5806,
+          2.4563
+        ],
+        "braking_g": [
+          0.904,
+          0.2232
+        ],
+        "cornering_g": [
+          1.1035,
+          0.9801
+        ],
+        "throttle_pct": [
+          28.7844,
+          68.4612
+        ]
+      },
+      {
+        "session": "6",
+        "low_oil_seconds": 24,
+        "lowest_bar": 0.7504,
+        "rear_brake_bar": [
+          13.1394,
+          6.5606
+        ],
+        "braking_g": [
+          0.8491,
+          0.4107
+        ],
+        "cornering_g": [
+          1.2352,
+          1.2825
+        ],
+        "throttle_pct": [
+          35.4651,
+          65.033
+        ]
+      },
+      {
+        "session": "7",
+        "low_oil_seconds": 28,
+        "lowest_bar": 0.6655,
+        "rear_brake_bar": [
+          12.9563,
+          4.5146
+        ],
+        "braking_g": [
+          0.8534,
+          0.2837
+        ],
+        "cornering_g": [
+          1.3113,
+          1.2286
+        ],
+        "throttle_pct": [
+          33.4736,
+          65.6362
+        ]
+      },
+      {
+        "session": "12",
+        "low_oil_seconds": 9,
+        "lowest_bar": 0.8236,
+        "rear_brake_bar": [
+          11.9058,
+          4.6395
+        ],
+        "braking_g": [
+          0.7961,
+          0.4001
+        ],
+        "cornering_g": [
+          0.7605,
+          0.9106
+        ],
+        "throttle_pct": [
+          32.9674,
+          43.3325
+        ]
+      },
+      {
+        "session": "13",
+        "low_oil_seconds": 12,
+        "lowest_bar": 0.7529,
+        "rear_brake_bar": [
+          14.1763,
+          1.892
+        ],
+        "braking_g": [
+          0.9012,
+          0.1491
+        ],
+        "cornering_g": [
+          0.9301,
+          0.9996
+        ],
+        "throttle_pct": [
+          19.1473,
+          48.5828
+        ]
+      },
+      {
+        "session": "14",
+        "low_oil_seconds": 15,
+        "lowest_bar": 0.6947,
+        "rear_brake_bar": [
+          13.4334,
+          3.1973
+        ],
+        "braking_g": [
+          0.8674,
+          0.2244
+        ],
+        "cornering_g": [
+          0.9489,
+          1.125
+        ],
+        "throttle_pct": [
+          29.2626,
+          53.6084
+        ]
+      },
+      {
+        "session": "18",
+        "low_oil_seconds": 21,
+        "lowest_bar": 0.6422,
+        "rear_brake_bar": [
+          15.233,
+          5.2233
+        ],
+        "braking_g": [
+          0.831,
+          0.2503
+        ],
+        "cornering_g": [
+          0.7947,
+          0.8559
+        ],
+        "throttle_pct": [
+          27.4345,
+          42.0759
+        ]
+      }
+    ],
+    "seconds": 129,
+    "high_rpm_seconds": 304,
+    "exposure_s": 24.45,
+    "lowest_bar": 0.6422,
+    "rear_brake_bar": {
+      "treated": 13.6321,
+      "control": 4.0691,
+      "difference": 9.563,
+      "ci_low": 7.4931,
+      "ci_high": 11.6329,
+      "p_value": 0.0156,
+      "units": 7
+    },
+    "braking_g": {
+      "treated": 0.8575,
+      "control": 0.2774,
+      "difference": 0.5801,
+      "ci_low": 0.4621,
+      "ci_high": 0.6981,
+      "p_value": 0.0156,
+      "units": 7
+    },
+    "cornering_g": {
+      "treated": 1.012,
+      "control": 1.0546,
+      "difference": -0.0426,
+      "ci_low": -0.1451,
+      "ci_high": 0.0599,
+      "p_value": 0.3438,
+      "units": 7
+    },
+    "throttle_pct": {
+      "treated": 29.505,
+      "control": 55.2471,
+      "difference": -25.7422,
+      "ci_low": -35.1836,
+      "ci_high": -16.3007,
+      "p_value": 0.0156,
+      "units": 7
+    }
+  },
+  "oil_by_brake_level": {
+    "under 2": 2.7565,
+    "2 to 10": 2.1506,
+    "10 to 15": 1.5015,
+    "over 15": 1.2253
+  },
+  "peak_grip": {
+    "braking_g": 1.3962,
+    "accelerating_g": 0.8928,
+    "cornering_g": 1.6688
+  },
+  "hottest_coolant": {
+    "session": "18",
+    "peak_c": 110.7432,
+    "peak_at_s": 282.0,
+    "rpm_at_peak": 3257.5715,
+    "end_c": 91.5698,
+    "seconds_above_100": 112,
+    "parked_seconds_above_100": 97
+  },
+  "battery_power": {
+    "peak_battery_kw": 46.1376,
+    "peak_inverter_kw": 37.814,
+    "peak_battery_a": 161.1,
+    "peak_inverter_a": 129.5,
+    "held_1s_kw": 42.3966,
+    "mean_turning_kw": 7.0353,
+    "energy_wh": 1347.837,
+    "returned_wh": 1.1027,
+    "ratio_heavy_vs_medium": {
+      "treated": 0.7985,
+      "control": 1.103,
+      "difference": -0.3045,
+      "ci_low": -0.3937,
+      "ci_high": -0.2152,
+      "p_value": 0.125,
+      "units": 4
+    }
+  },
+  "pump_off": {
+    "turning_s": 686.7,
+    "zero_flow_s": 97.5,
+    "zero_flow_share": 0.142,
+    "share_in_four_files": 1.0
+  },
+  "heat_soak": {
+    "files": 16,
+    "mean_rise_c": 2.5938,
+    "start_vs_peak_partial_r": 0.8973,
+    "start_vs_rise_partial_r": -0.0004,
+    "null_median": 0.8931,
+    "p_value": 0.4282
+  },
+  "cold_battery_sensor": {
+    "scans": 158,
+    "scans_with_one_cold_sensor": 155,
+    "gap_c": 18.7264,
+    "cold_range_c": [
+      14.0,
+      20.0
+    ],
+    "cell_low_matches": 1.0
+  },
+  "overcurrent_trips": {
+    "trips": 11,
+    "median_s": 0.9,
+    "fault_s": 7.9
+  }
+}

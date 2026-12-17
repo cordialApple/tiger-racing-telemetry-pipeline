@@ -9,7 +9,7 @@
     "width": 620
   },
   "visual": {
-    "visualType": "scatterChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {
@@ -31,25 +31,6 @@
             }
           ]
         },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Readings"
-                    }
-                  },
-                  "Property": "Peak Lateral G"
-                }
-              },
-              "queryRef": "Readings.Peak Lateral G",
-              "nativeQueryRef": "Peak Lateral G",
-              "active": true
-            }
-          ]
-        },
         "Y": {
           "projections": [
             {
@@ -60,14 +41,46 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Min Oil P at 8k (bar)"
+                  "Property": "Rear Brake, Low-Oil Secs (bar)"
                 }
               },
-              "queryRef": "Readings.Min Oil P at 8k (bar)",
-              "nativeQueryRef": "Min Oil P at 8k (bar)"
+              "queryRef": "Readings.Rear Brake, Low-Oil Secs (bar)",
+              "nativeQueryRef": "Rear Brake, Low-Oil Secs (bar)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Readings"
+                    }
+                  },
+                  "Property": "Rear Brake, Other 8k Secs (bar)"
+                }
+              },
+              "queryRef": "Readings.Rear Brake, Other 8k Secs (bar)",
+              "nativeQueryRef": "Rear Brake, Other 8k Secs (bar)"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Sessions"
+                  }
+                },
+                "Property": "Session Label"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
       }
     },
     "visualContainerObjects": {
@@ -84,7 +97,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'More grip, less oil: min oil pressure at 8k+ RPM vs peak lateral G'"
+                  "Value": "'Oil pressure drops when the brakes are on: rear brake (bar) in low-oil vs other 8k+ RPM seconds'"
                 }
               }
             }
@@ -93,51 +106,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "f407a88e41730776e721",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Sessions"
-              }
-            },
-            "Property": "Session Label"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "40660608001a8c2d0203",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Readings"
-              }
-            },
-            "Property": "Peak Lateral G"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "b602c7a4360493bc9ec6",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Readings"
-              }
-            },
-            "Property": "Min Oil P at 8k (bar)"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

@@ -22,11 +22,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Max Flowrate"
+                  "Property": "Median Flowrate"
                 }
               },
-              "queryRef": "Readings.Max Flowrate",
-              "nativeQueryRef": "Max Flowrate"
+              "queryRef": "Readings.Median Flowrate",
+              "nativeQueryRef": "Median Flowrate"
             }
           ]
         }

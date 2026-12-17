@@ -41,11 +41,11 @@
                       "Entity": "Readings"
                     }
                   },
-                  "Property": "Max Flowrate"
+                  "Property": "Median Flowrate"
                 }
               },
-              "queryRef": "Readings.Max Flowrate",
-              "nativeQueryRef": "Max Flowrate"
+              "queryRef": "Readings.Median Flowrate",
+              "nativeQueryRef": "Median Flowrate"
             },
             {
               "field": {
@@ -97,7 +97,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coolant Flowrate by Session'"
+                  "Value": "'Coolant flowrate by session: median vs average (average leaves out seconds with spikes above 40)'"
                 }
               }
             }

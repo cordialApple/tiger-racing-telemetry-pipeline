@@ -17,12 +17,12 @@ cells denote counters, bitfields, checksums, and switch-like channels.
 | Actual_Brake | Brake pedal position reported by the controller | float | % | 0 | 100 |
 | Actual_FOC_id | Field-oriented control direct-axis current | float |  | -400 | 400 |
 | Actual_FOC_iq | Field-oriented control quadrature-axis current | float |  | -400 | 400 |
-| CAN1 ERRORS | CAN bus 1 error counter | integer | hex | 0 | 255 |
+| CAN1 ERRORS | CAN bus 1 error code, meaning unconfirmed (only ever reads 16, 19, 24 or 32, so not a plain counter) | integer | hex | 0 | 255 |
 | CAN1 Load | CAN bus 1 utilisation | float | % | 0 | 100 |
 | CAN2 ERRORS | CAN bus 2 error counter | integer | decimal | 0 | 255 |
 | CRC_Checksum | Inverter frame checksum | integer |  |  |  |
 | CRC_Checksum_22 | Secondary inverter frame checksum | integer |  |  |  |
-| Cell Low | Lowest cell temperature reported by the BMS | integer |  | 0 | 60 |
+| Cell Low | Lowest battery temperature the BMS reports, not the coldest cell: one bank 1 sensor reads about 19 °C too cold and sets this value | integer |  | 0 | 60 |
 | CellId | BMS cell index for the reported value | integer |  |  |  |
 | DC Current | Tractive system DC bus current | float | A | -200 | 400 |
 | Drive Enable | Inverter drive enable | boolean |  |  |  |
@@ -43,8 +43,8 @@ cells denote counters, bitfields, checksums, and switch-like channels.
 | Pack_CCL | Pack charge current limit | integer |  | 0 | 200 |
 | Pack_Current | Accumulator pack current | float |  | -200 | 400 |
 | Pack_DCL | Pack discharge current limit | integer |  | 0 | 400 |
-| Pack_Open_Volta | Pack open-circuit voltage (name truncated by the DBC export) | float |  | 0 | 400 |
-| Pack_SOC | Pack state of charge | integer |  | 0 | 100 |
+| Pack_Open_Volta | Labelled pack open-circuit voltage but only reads 0, 0.9 or 1.0, so not usable as a voltage (name truncated by the DBC export) | float |  | 0 | 400 |
+| Pack_SOC | Labelled pack state of charge but always equals TSB HighTemp, a pack temperature | integer |  | 0 | 100 |
 | Pitch Rate | Pitch rate | float | deg/sec | -300 | 300 |
 | RTD | Ready-to-drive state | boolean |  |  |  |
 | RadIn_Temp | Radiator inlet coolant temperature | integer | °C | -10 | 90 |

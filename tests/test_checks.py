@@ -134,6 +134,12 @@ def test_every_check_is_discovered():
         "quality.missing_samples",
         "quality.non_uniform_sampling",
         "quality.out_of_spec_range",
+        "signals.axis_misaligned",
+        "signals.boolean_not_binary",
+        "signals.identical_channels",
+        "signals.isolated_spike",
+        "signals.level_code",
+        "signals.rest_offset",
     }
 
 

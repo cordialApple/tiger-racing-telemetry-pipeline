@@ -101,7 +101,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Coolant temp over run time (s) - longer runs keep climbing'"
+                  "Value": "'Coolant temp over session time (s): the 110.7 C peak came while parked between runs'"
                 }
               }
             }

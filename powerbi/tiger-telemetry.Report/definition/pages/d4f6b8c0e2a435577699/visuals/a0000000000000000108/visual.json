@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'WOT share - real runs only (60s+, 8k+ RPM)'"
+                  "Value": "'Share of seconds touching 90% throttle, real runs (session 18 is 0%)'"
                 }
               }
             }
