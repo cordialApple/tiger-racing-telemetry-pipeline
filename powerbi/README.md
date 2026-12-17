@@ -56,7 +56,7 @@ privacy level before it will refresh:
 | Season Overview | KPI cards (sessions, track time, max RPM, peak lateral G) and per-session bars for track time, channel health, RPM, and peak G |
 | Session Deep-Dive | Session + sensor slicers driving a 1 Hz trace (avg with min/max envelope) and a channel summary table |
 | Engine Health | Coolant/oil temps, oil pressure, lambda, and WOT cards; temps and oil pressure per session; RPM-vs-coolant scatter |
-| Findings | The 2023 analysis distilled: rear brake pressure in low-oil vs other high-RPM seconds, coolant over session time, real-run WOT share, live-vs-flat channels, and a friction circle |
+| Findings | The 2023 analysis distilled: rear brake pressure in low-oil vs other high-RPM seconds, coolant over session time, oil pressure by brake level, real-run WOT share, and live-vs-flat channels |
 | EV Drive Day | KPI cards (sessions, logged time, max motor RPM, peak pack current, median flow) and per-session bars for logged time, channel health, motor RPM, and peak current |
 | EV Thermal | Motor, controller, and pack temperature cards; drivetrain and radiator temps per session; motor RPM vs temperature; coolant flow per session |
 | EV Findings | Dead channels, max flow, controller over-temperature seconds, regen seconds, and overcurrent trips; motor temp over run time; pack current vs controller temp; live-vs-flat channels |
@@ -79,9 +79,9 @@ The findings themselves, with effect sizes and limits, are in
 - Measures live in display folders: Season, Health, Telemetry, Engine
   (incl. `Oil Dip Seconds (8k RPM)`, `Min Oil P at 8k (bar)`,
   `Coolant Temp (C)`), Driver (`WOT Time %`, `WOT Time % (Real Runs)`), and
-  Dynamics (peak/signed G measures for the friction circle). The 2026 car adds
+  Dynamics (peak and signed G measures). The 2026 car adds
   EV Season, EV Drivetrain, EV Power, EV Thermal, EV Cooling, and EV Health.
-  69 measures total, 36 of them EV.
+  70 measures total, 36 of them EV.
 - Channel-pinned measures (e.g. `Coolant Temp (C)`) filter
   `Sensors[sensor_name]` internally so visuals need no slicer or filter pane
   entry; cross-channel measures match on **both**
@@ -90,5 +90,5 @@ The findings themselves, with effect sizes and limits, are in
   fails on any measure that does.
 - 2023 acceleration measures subtract the rest reading and undo a 37.25 degree logger
   turn. The constants match `analysis/evidence.py`.
-- 37 measures, including oil, g, throttle, and EV, match a separate pandas calculation
+- 38 measures, including oil, g, throttle, and EV, match a separate pandas calculation
   per session and in total.

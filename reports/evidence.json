@@ -190,6 +190,12 @@
       "units": 7
     }
   },
+  "oil_by_brake_level": {
+    "under 2": 2.7565,
+    "2 to 10": 2.1506,
+    "10 to 15": 1.5015,
+    "over 15": 1.2253
+  },
   "peak_grip": {
     "braking_g": 1.3962,
     "accelerating_g": 0.8928,

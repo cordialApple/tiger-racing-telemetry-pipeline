@@ -17,6 +17,7 @@ ref table Channels
 ref table Readings
 ref table Stats
 ref table Sensors
+ref table BrakeLevels
 
 ref cultureInfo en-US
 

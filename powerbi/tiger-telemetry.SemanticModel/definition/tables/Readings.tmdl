@@ -154,6 +154,18 @@ table Readings
 		displayFolder: Engine
 		lineageTag: 5d1e7a94-3c62-4b8f-9e07-a4f2c86b1d35
 
+	/// Average per-second low of oil pressure in 8000+ RPM seconds, by that second's peak rear brake pressure. Mean of session averages.
+	measure 'Oil P by Brake Level (bar)' =
+			VAR lo = MIN(BrakeLevels[Low])
+			VAR hi = MAX(BrakeLevels[High])
+			VAR hot = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "ECU RPM", Readings[avg_value] >= 8000)
+			VAR braked = CALCULATETABLE(SUMMARIZE(Readings, Readings[session_id], Readings[t_seconds]), Sensors[sensor_name] = "Rear Brake", Readings[max_value] >= lo, Readings[max_value] < hi)
+			VAR picked = INTERSECT(hot, braked)
+			RETURN AVERAGEX(VALUES(Sessions[session_id]), CALCULATE(AVERAGE(Readings[min_value]), Sensors[sensor_name] = "Oil Pressure", picked))
+		formatString: 0.0
+		displayFolder: Engine
+		lineageTag: f48ed8d7-b952-41cf-a92f-3dc7e1702ecc
+
 	/// Cornering acceleration in g. Same zero and mount correction as Long G (signed).
 	measure 'Lat G (signed)' =
 			VAR inl = CALCULATE(AVERAGE(Readings[avg_value]), Sensors[sensor_name] = "InlineAcc")

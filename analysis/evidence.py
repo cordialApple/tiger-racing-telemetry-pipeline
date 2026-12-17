@@ -11,6 +11,12 @@ LOGGER_TURN_DEG = 37.25
 
 HIGH_RPM = 8000
 LOW_OIL_BAR = 1.5
+BRAKE_LEVELS_BAR = {
+    "under 2": (-np.inf, 2),
+    "2 to 10": (2, 10),
+    "10 to 15": (10, 15),
+    "over 15": (15, np.inf),
+}
 PARKED_RPM = 4500
 TURNING_RPM = 50
 OVERCURRENT = 4
@@ -98,6 +104,21 @@ def low_oil_seconds(recordings):
         "lowest_bar": min(row["lowest_bar"] for row in rows),
         **{name: paired(*zip(*(row[name] for row in rows), strict=True)) for name in contrasts},
     }
+
+
+def oil_by_brake_level(recordings):
+    """Mean per-second oil pressure low above 8000 rpm, by peak rear brake pressure."""
+    levels = {name: [] for name in BRAKE_LEVELS_BAR}
+    for recording in recordings:
+        hz = recording.sample_hz
+        rpm, oil, brake = columns(recording, "ECU RPM", "Oil Pressure", "Rear Brake")
+        high = mean_by_second(rpm, hz) >= HIGH_RPM
+        oil_low, pressed = by_second(oil, hz, np.minimum), by_second(brake, hz, np.maximum)
+        for name, (low, top) in BRAKE_LEVELS_BAR.items():
+            picked = high & (pressed >= low) & (pressed < top)
+            if picked.any():
+                levels[name].append(float(oil_low[picked].mean()))
+    return {name: float(np.mean(values)) for name, values in levels.items()}
 
 
 def car_axes(recording):
@@ -284,6 +305,7 @@ def rounded(value):
 def build_evidence(ice, ev):
     return rounded({
         "low_oil": low_oil_seconds(ice),
+        "oil_by_brake_level": oil_by_brake_level(ice),
         "peak_grip": peak_grip(ice),
         "hottest_coolant": hottest_coolant(ice),
         "battery_power": battery_power(ev),

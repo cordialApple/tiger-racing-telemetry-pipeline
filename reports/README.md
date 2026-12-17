@@ -48,6 +48,7 @@ seconds with the engine running.
 1. **Oil pressure drops under braking.** 129 of 304 seconds above 8,000 RPM dip below
    1.5 bar, 24 s of real exposure. Rear brake pressure peaks at **13.6 bar in those seconds
    against 4.1 bar in the rest** (difference 9.6, 95% CI 7.5 to 11.6, 7 of 7 sessions).
+   The average low falls from 2.8 bar off the brakes to 1.2 bar at over 15 bar of rear brake.
    Cornering is level (1.01 vs 1.05 g, CI -0.15 to 0.06). *Action:* check oil level, the
    fore-aft baffle, and pickup position, inspect the bearings, and alarm on oil pressure
    together with RPM.

@@ -82,6 +82,11 @@ def test_low_oil_seconds_differ_in_braking_and_not_in_cornering(evidence):
     assert low_oil["cornering_g"]["ci_low"] < 0 < low_oil["cornering_g"]["ci_high"]
 
 
+def test_oil_pressure_falls_with_each_brake_level(evidence):
+    levels = list(evidence["oil_by_brake_level"].values())
+    assert levels == sorted(levels, reverse=True)
+
+
 def test_start_temperature_does_not_predict_the_rise(evidence):
     assert abs(evidence["heat_soak"]["start_vs_rise_partial_r"]) < 0.05
     assert evidence["heat_soak"]["p_value"] > 0.2
@@ -91,6 +96,7 @@ def test_start_temperature_does_not_predict_the_rise(evidence):
     ("section", "keys", "template"),
     [
         ("low_oil", ("seconds", "high_rpm_seconds"), "{:.0f} of {:.0f} seconds"),
+        ("oil_by_brake_level", ("under 2", "over 15"), "from {:.1f} bar off the brakes to {:.1f} bar"),
         ("low_oil", ("exposure_s",), "{:.0f} s of real exposure"),
         ("battery_power", ("peak_battery_kw",), "{:.0f} kW"),
         ("battery_power", ("held_1s_kw",), "{:.0f} kW over one second"),
